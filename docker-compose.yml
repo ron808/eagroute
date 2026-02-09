@@ -1,0 +1,109 @@
+# =============================================================================
+# DOCKER COMPOSE - EagRoute
+# =============================================================================
+# This file defines all services needed to run the application.
+#
+# Services:
+#   - db: PostgreSQL database
+#   - backend: FastAPI Python server
+#   - frontend: Next.js React app (added later)
+#
+# Usage:
+#   Start all services:    docker-compose up --build
+#   Start in background:   docker-compose up --build -d
+#   Stop all services:     docker-compose down
+#   View logs:             docker-compose logs -f backend
+#   Reset database:        docker-compose down -v (WARNING: deletes all data)
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # PostgreSQL Database
+  # ---------------------------------------------------------------------------
+  db:
+    image: postgres:15
+    container_name: eagroute_db_copy
+    restart: unless-stopped
+    environment:
+      # Database credentials - in production, use secrets/env files
+      POSTGRES_USER: eagroute
+      POSTGRES_PASSWORD: eagroute123
+      POSTGRES_DB: eagroute
+    ports:
+      # Expose PostgreSQL on localhost:5432
+      # Format: "host_port:container_port"
+      - "5432:5432"
+    volumes:
+      # Persist database data even when container is removed
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      # Docker will check if PostgreSQL is ready to accept connections
+      test: ["CMD-SHELL", "pg_isready -U eagroute -d eagroute"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # ---------------------------------------------------------------------------
+  # FastAPI Backend
+  # ---------------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: eagroute_backend_copy
+    restart: unless-stopped
+    ports:
+      # Expose API on localhost:8000
+      - "8000:8000"
+    environment:
+      # Database connection string
+      # Format: postgresql://user:password@host:port/database
+      # 'db' refers to the service name above (Docker networking)
+      DATABASE_URL: postgresql+psycopg2://eagroute:eagroute123@db:5432/eagroute
+      
+      # Python won't buffer output - we see logs immediately
+      PYTHONUNBUFFERED: 1
+      
+      # Environment mode
+      ENVIRONMENT: development
+    depends_on:
+      # Wait for database to be healthy before starting backend
+      db:
+        condition: service_healthy
+    volumes:
+      # Mount local code into container for hot-reloading
+      # Changes to ./backend will reflect immediately without rebuild
+      - ./backend:/app
+      # Mount data folder with CSV files
+      - ./data:/app/data
+    # Run with auto-reload for development
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+# ---------------------------------------------------------------------------
+  # Next.js Frontend
+  # ---------------------------------------------------------------------------
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: eagroute_frontend_copy
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000/api
+    depends_on:
+      - backend
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
+# =============================================================================
+# Volumes
+# =============================================================================
+# Named volumes persist data independently of containers
+volumes:
+  postgres_data:
+    name: eagroute_postgres_data

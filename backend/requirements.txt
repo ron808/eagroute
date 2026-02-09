@@ -1,0 +1,64 @@
+# =============================================================================
+# PYTHON DEPENDENCIES - EagRoute Backend
+# =============================================================================
+# Install with: pip install -r requirements.txt
+#
+# We pin versions to ensure reproducible builds.
+# When upgrading, test thoroughly before changing versions.
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Web Framework
+# -----------------------------------------------------------------------------
+# FastAPI - Modern, fast web framework for building APIs
+fastapi==0.109.0
+
+# Uvicorn - ASGI server that runs our FastAPI app
+# 'standard' includes useful extras like auto-reload
+uvicorn[standard]==0.27.0
+
+# -----------------------------------------------------------------------------
+# Database
+# -----------------------------------------------------------------------------
+# SQLAlchemy - Python SQL toolkit and ORM
+# We use 2.0 style for modern async-ready patterns
+sqlalchemy==2.0.25
+
+# Psycopg2 - PostgreSQL adapter for Python
+# 'binary' version includes pre-built binaries (easier to install)
+psycopg2-binary==2.9.9
+
+# Alembic - Database migration tool for SQLAlchemy
+# Tracks and applies schema changes over time
+alembic==1.13.1
+
+# -----------------------------------------------------------------------------
+# Data Validation & Settings
+# -----------------------------------------------------------------------------
+# Pydantic - Data validation using Python type hints
+# FastAPI uses this for request/response validation
+pydantic==2.5.3
+
+# Pydantic Settings - Settings management with environment variables
+pydantic-settings==2.1.0
+
+# -----------------------------------------------------------------------------
+# Utilities
+# -----------------------------------------------------------------------------
+# Python-dotenv - Load environment variables from .env file
+python-dotenv==1.0.0
+
+# -----------------------------------------------------------------------------
+# Development & Testing (optional but recommended)
+# -----------------------------------------------------------------------------
+# Pytest - Testing framework
+pytest==7.4.4
+
+# HTTPX - Async HTTP client for testing FastAPI
+httpx==0.26.0
+
+# Black - Code formatter
+black==24.1.1
+
+# Ruff - Fast Python linter
+ruff==0.1.14
